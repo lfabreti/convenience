@@ -10,9 +10,13 @@
 #' @export
 
 splitFreq <- function(runs, windows = FALSE) {
-  original <- .splitFreq_original
+  .split_freq_cached(runs, windows, .new_topology_cache())
+}
+
+.split_freq_cached <- function(runs, windows = FALSE, cache) {
+  named_freq <- function(x, start, end) .clade_named_cached(x, start, end, cache)
+  original <- function(runs, windows) .splitFreq_original(runs, windows, named_freq)
   get_info <- getInfo
-  named_freq <- clade.freq.named
   nr <- length(runs)
 
   # Com uma corrida e windows=FALSE, preservar o caminho antigo literalmente.
@@ -91,7 +95,7 @@ splitFreq <- function(runs, windows = FALSE) {
 
 
 # Original fallback for edge cases.
-.splitFreq_original <- function(runs, windows=FALSE){
+.splitFreq_original <- function(runs, windows=FALSE, named_freq=clade.freq.named){
   
   if(!windows){
     
@@ -100,7 +104,7 @@ splitFreq <- function(runs, windows = FALSE) {
     for (i in 1:length(runs)){
       
       x <- getInfo(runs, i, trees = TRUE)
-      cladefreqs <- clade.freq.named(x, start = 1, end = length(x))
+      cladefreqs <- named_freq(x, start = 1, end = length(x))
       all_df[[i]] <- cladefreqs
     }
     
@@ -176,8 +180,8 @@ splitFreq <- function(runs, windows = FALSE) {
       
       x <- getInfo(runs, i, trees=TRUE, splitWindows = TRUE)
       
-      compar_1 <- clade.freq.named(x[[1]], start = 1, end = length(x[[1]]))
-      compar_2 <- clade.freq.named(x[[2]], start = 1, end = length(x[[2]]))
+      compar_1 <- named_freq(x[[1]], start = 1, end = length(x[[1]]))
+      compar_2 <- named_freq(x[[2]], start = 1, end = length(x[[2]]))
       
       if ( length(compar_1[[1]]) > 0 & length(compar_2[[1]]) > 0 ){
         for (z in 1:length(compar_1[[1]])) {

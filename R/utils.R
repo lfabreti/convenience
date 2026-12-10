@@ -34,7 +34,11 @@ check <- function(df1, df2){
   return(df)
 }
 
-check.clades.freq <- function(runs, freq){
+check.clades.freq <- function(runs, freq) {
+  .check_clades_cached(runs, freq, .new_topology_cache())
+}
+
+.check_clades_cached <- function(runs, freq, cache){
   
   cladenames_post <- vector("list", length = length(runs))
   for (z in 1:length(runs)) {
@@ -55,7 +59,7 @@ check.clades.freq <- function(runs, freq){
     
     x <- x[start:end]
     
-    clades <-  prop.part(x)
+    clades <-  .prop_part_cached(x, cache)
     
     cladefreqs <- as.numeric(as.character(attr(clades, which="number")[1:length(clades)] ))
     
@@ -93,6 +97,10 @@ check.clades.freq <- function(runs, freq){
 
 # Adjust the names of tips for split frequencies
 clade.freq.named <- function (x, start, end, rooted=FALSE, ...) {
+  .clade_named_cached(x, start, end, .new_topology_cache())
+}
+
+.clade_named_cached <- function (x, start, end, cache) {
   
   #if(class(x) == "rwty.chain")
   if(isa(x, "rwty.chain")){
@@ -106,7 +114,7 @@ clade.freq.named <- function (x, start, end, rooted=FALSE, ...) {
   
   x <- x[start:end]
   
-  clades <-  prop.part(x)
+  clades <-  .prop_part_cached(x, cache)
   
   cladefreqs <- as.numeric(as.character(attr(clades, which="number")[1:length(clades)] ))
   

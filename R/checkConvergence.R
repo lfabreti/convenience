@@ -49,6 +49,7 @@ checkConvergence <- function(path = NULL, list_files = NULL, format = "revbayes"
   }
   #####
 
+  topology_cache <- .new_topology_cache()
   final_output <- list()
 
   # calculating minimum ESS according to precision
@@ -85,7 +86,7 @@ checkConvergence <- function(path = NULL, list_files = NULL, format = "revbayes"
       # tree files #
       if ( length(my_runs[[1]]$trees) > 0 ){
 
-        splits_windows <- splitFreq(my_runs, windows = T)
+        splits_windows <- .split_freq_cached(my_runs, windows = T, cache = topology_cache)
         if ( minimumESS_windows == 125 ) {
           fdir <- system.file("thresholds/expectedDiff_125.rds", package = "convenience")
           exp_diff_windows <- readRDS(fdir)
@@ -198,16 +199,16 @@ checkConvergence <- function(path = NULL, list_files = NULL, format = "revbayes"
     print("Analyzing tree parameters")
 
     ## Check splits with freq above 0.975 or below 0.025 ##
-    output_tree_parameters_raw$exclude_high <- check.clades.freq(my_runs, 0.975)
-    output_tree_parameters_raw$exclude_low <- check.clades.freq(my_runs, 0.025)
+    output_tree_parameters_raw$exclude_high <- .check_clades_cached(my_runs, 0.975, topology_cache)
+    output_tree_parameters_raw$exclude_low <- .check_clades_cached(my_runs, 0.025, topology_cache)
 
     ## Split frequency ##
 
-    output_tree_parameters_raw$frequencies <- splitFreq(my_runs)
+    output_tree_parameters_raw$frequencies <- .split_freq_cached(my_runs, cache = topology_cache)
 
     ## ESS ##
 
-    ess_runs_splits <- essSplitFreq(my_runs, tracer)
+    ess_runs_splits <- .ess_split_cached(my_runs, tracer, topology_cache)
     output_tree_parameters_raw$ess <- ess_runs_splits
     ess_run_splits_aux <- ess_runs_splits
 
@@ -266,7 +267,7 @@ checkConvergence <- function(path = NULL, list_files = NULL, format = "revbayes"
       for (i in 1:length(my_runs)){
 
         x <- getInfo(my_runs, i, trees = TRUE)
-        cladefreqs <- clade.freq.named(x, start = 1, end = length(x))
+        cladefreqs <- .clade_named_cached(x, start = 1, end = length(x), cache = topology_cache)
 
         all_df[[i]] <- as.numeric(cladefreqs$cladefreqs_post)
         names(all_df[[i]]) <- as.character(cladefreqs$cladenames_post)

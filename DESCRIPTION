@@ -2,7 +2,7 @@ Package: convenience
 Type: Package
 Title: Convergence assessment for phylogenetic inference
 Description: Convergence assessment for phylogenetic inference.
-Version: 1.0.0.9002
+Version: 1.0.0.9003
 Author: Luiza Fabreti, Sebastian Hoehna and Andy Magee
 Maintainer: Luiza Fabreti <l.fabreti@lmu.de>
 License: GPL(>= 3)
@@ -16,6 +16,7 @@ Depends:
 LinkingTo: Rcpp
 Imports: 
     Rcpp,
+    parallel,
     scales,
     viridis,
     plyr,

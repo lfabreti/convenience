@@ -10,6 +10,10 @@
 #' @export
 
 essSplitFreq <- function(runs, tracer){
+  .ess_split_cached(runs, tracer, .new_topology_cache())
+}
+
+.ess_split_original <- function(runs, tracer){
   
   listESS <- list()
   names_runs <- vector()
