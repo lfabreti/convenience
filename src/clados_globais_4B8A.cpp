@@ -1,7 +1,6 @@
 // GPL-3.0-or-later; experimental, no changes to installed ape/Convenience.
-// [[Rcpp::plugins(cpp11)]]
 #include <Rcpp.h>
-#include "clados_core_4B8A.hpp"
+#include "clados_core_4B8A.h"
 // [[Rcpp::export]]
 Rcpp::List cpp_4b8a_prop_part(Rcpp::List forest, int nTips) {
   clados4b8a::Counter counter(nTips);

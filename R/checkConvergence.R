@@ -12,6 +12,13 @@
 #'
 #' @return List of type convenience.diag
 #'
+#' @details
+#' Worker counts default to one. Set \code{options(convenience.load_workers = 2L, convenience.run_workers = 2L, convenience.ess_workers = 8L)} to opt in to parallel execution in noninteractive Unix sessions. Loading and run worker counts must be integers from 1 to 2; ESS workers per run must be integers from 1 to 8. Interactive sessions and non-Unix platforms use sequential execution. Parallel loading is limited to two matching MrBayes tree/log pairs and stops on worker errors, warnings or messages, without automatic retry.
+#' 
+#' The indexed topology and ESS paths require the audited ape 5.8-1 implementation and \code{LC_COLLATE=C}; the literal reader also checks the audited ape implementation. Outside these contracts the original paths are used. The locale is not changed automatically. Parallel loading can increase peak memory substantially; use one load worker when memory is constrained.
+#' 
+#' A zero or unspecified burn-in invokes the original automatic burn-in procedure. See the package README for installation, configuration and validation scope.
+#'
 #' @examples
 #' \dontrun{
 #' checkConvergence( path ,

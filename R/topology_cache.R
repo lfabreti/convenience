@@ -29,7 +29,7 @@
   class(obj) <- NULL
   for (i in 1:ntree) storage.mode(obj[[i]]$Nnode) <- "integer"
   class(obj) <- "multiPhylo"
-  obj <- reorder(obj, "postorder")
+  obj <- stats::reorder(obj, "postorder")
   nTips <- length(obj[[1]]$tip.label)
   clades <- cpp_4b8a_prop_part(obj, nTips)
   attr(clades, "labels") <- obj[[1]]$tip.label

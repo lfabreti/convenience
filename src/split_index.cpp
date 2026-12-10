@@ -1,7 +1,6 @@
 // Etapa 4B.3: indice de splits com bitsets binarios.
 // Integrated into the package; compiled at installation.
 // O indice pertence apenas ao processo R corrente e e liberado pelo XPtr.
-// [[Rcpp::plugins(cpp11)]]
 #include <Rcpp.h>
 #include <unordered_map>
 #include <vector>

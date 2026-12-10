@@ -9,7 +9,7 @@
   parent <- Sys.getpid()
   ans <- parallel::mclapply(seq_len(2L),function(i) {
     tryCatch({
-      lines <- capture.output(value <- .clean_parallel_load(function() task(i)))
+      lines <- utils::capture.output(value <- .clean_parallel_load(function() task(i)))
       list(ok=TRUE,value=value,lines=lines,pid=Sys.getpid())
     },error=function(e) list(ok=FALSE,error=conditionMessage(e),pid=Sys.getpid()))
   },mc.cores=2L,mc.preschedule=FALSE,mc.set.seed=FALSE,mc.silent=TRUE)

@@ -3,8 +3,7 @@
 # Never modify ape's namespace. The local function uses ape's own private helpers.
 .literal_nexus_supported <- function() {
   if (!isTRUE(utils::packageVersion("ape") == package_version("5.8-1"))) return(FALSE)
-  reference <- function (file, tree.names = NULL, force.multi = FALSE) 
-{
+  reference <- quote({
     X <- scan(file = file, what = "", sep = "\n", quiet = TRUE)
     LEFT <- grep("\\[", X)
     RIGHT <- grep("\\]", X)
@@ -140,9 +139,10 @@
             names(trees) <- nms.trees
     }
     trees
-}
-  identical(body(ape::read.nexus), body(reference)) &&
-    identical(formals(ape::read.nexus), formals(reference))
+  })
+  identical(body(ape::read.nexus), reference) &&
+    identical(formals(ape::read.nexus),
+              formals(function(file, tree.names = NULL, force.multi = FALSE) NULL))
 }
 .literal_nexus_reader <- function() {
   original <- ape::read.nexus
