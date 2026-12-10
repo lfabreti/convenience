@@ -10,6 +10,18 @@ Rcpp::Rostream<true>&  Rcpp::Rcout = Rcpp::Rcpp_cout_get();
 Rcpp::Rostream<false>& Rcpp::Rcerr = Rcpp::Rcpp_cerr_get();
 #endif
 
+// cpp_4b8a_prop_part
+Rcpp::List cpp_4b8a_prop_part(Rcpp::List forest, int nTips);
+RcppExport SEXP _convenience_cpp_4b8a_prop_part(SEXP forestSEXP, SEXP nTipsSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type forest(forestSEXP);
+    Rcpp::traits::input_parameter< int >::type nTips(nTipsSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_4b8a_prop_part(forest, nTips));
+    return rcpp_result_gen;
+END_RCPP
+}
 // essTracerC
 double essTracerC(NumericVector x);
 RcppExport SEXP _convenience_essTracerC(SEXP xSEXP) {
@@ -21,9 +33,37 @@ BEGIN_RCPP
     return rcpp_result_gen;
 END_RCPP
 }
+// cpp_4b3_create_index
+SEXP cpp_4b3_create_index(Rcpp::List eligible, int ntip);
+RcppExport SEXP _convenience_cpp_4b3_create_index(SEXP eligibleSEXP, SEXP ntipSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< Rcpp::List >::type eligible(eligibleSEXP);
+    Rcpp::traits::input_parameter< int >::type ntip(ntipSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_4b3_create_index(eligible, ntip));
+    return rcpp_result_gen;
+END_RCPP
+}
+// cpp_4b3_tree_hits
+Rcpp::IntegerVector cpp_4b3_tree_hits(SEXP index_ptr, Rcpp::IntegerMatrix edge, Rcpp::IntegerVector map);
+RcppExport SEXP _convenience_cpp_4b3_tree_hits(SEXP index_ptrSEXP, SEXP edgeSEXP, SEXP mapSEXP) {
+BEGIN_RCPP
+    Rcpp::RObject rcpp_result_gen;
+    Rcpp::RNGScope rcpp_rngScope_gen;
+    Rcpp::traits::input_parameter< SEXP >::type index_ptr(index_ptrSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerMatrix >::type edge(edgeSEXP);
+    Rcpp::traits::input_parameter< Rcpp::IntegerVector >::type map(mapSEXP);
+    rcpp_result_gen = Rcpp::wrap(cpp_4b3_tree_hits(index_ptr, edge, map));
+    return rcpp_result_gen;
+END_RCPP
+}
 
 static const R_CallMethodDef CallEntries[] = {
+    {"_convenience_cpp_4b8a_prop_part", (DL_FUNC) &_convenience_cpp_4b8a_prop_part, 2},
     {"_convenience_essTracerC", (DL_FUNC) &_convenience_essTracerC, 1},
+    {"_convenience_cpp_4b3_create_index", (DL_FUNC) &_convenience_cpp_4b3_create_index, 2},
+    {"_convenience_cpp_4b3_tree_hits", (DL_FUNC) &_convenience_cpp_4b3_tree_hits, 3},
     {NULL, NULL, 0}
 };
 
