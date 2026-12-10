@@ -1,13 +1,5 @@
 # Selected indexed ESS and dual-run fork architecture from 4B.11-B/4B.6B.
 # Original essTracerC and coda::effectiveSize unchanged.
-.ess_worker_count <- function(option, max) {
-  n <- getOption(option, 1L)
-  if (!is.numeric(n) || length(n)!=1L || is.na(n) || !is.finite(n) ||
-      n<1 || n>max || n!=floor(n)) stop("Invalid option: ", option)
-  if (.Platform$OS.type != "unix") return(1L)
-  as.integer(n)
-}
-
 .ess_split_cached <- function(runs, tracer, cache) {
   if (!cache$hash || !is.logical(tracer) || length(tracer)!=1L || is.na(tracer) || !length(runs))
     return(.ess_split_original(runs, tracer))

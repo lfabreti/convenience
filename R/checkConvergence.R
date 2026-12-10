@@ -72,6 +72,10 @@ checkConvergence <- function(path = NULL, list_files = NULL, format = "revbayes"
     my_runs <- loadFiles(list_files = list_files, format = format)
   }
 
+  # Retain upstream warning policy within the diagnostic, not in the caller.
+  old_warn <- options(warn = -1)
+  on.exit(options(old_warn), add=TRUE)
+
   #####   BURN-IN   #####
   if(burnin > 0) {
     my_runs <- removeBurnin(my_runs, burnin)

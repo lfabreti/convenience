@@ -52,7 +52,8 @@ loadFiles <- function( path = NULL, list_files = NULL, format, tree_name =  "psi
     stop("Provide format!")
   }
   
-  options(warn = -1)
+  old_warn <- options(warn = -1)
+  on.exit(options(old_warn), add=TRUE)
   
   output <- list()
   
@@ -96,13 +97,15 @@ loadFiles <- function( path = NULL, list_files = NULL, format, tree_name =  "psi
     
     # path is provided
     if(!is.null(path)){
+      old_wd <- getwd()
+      on.exit(setwd(old_wd), add=TRUE)
       setwd(path)
       
       for (i in 1:length(logFiles)){
         
         output[[i]] <- readTrace(logFiles[i], burnin = 0, skip = skip, delim = delim)
       }
-      setwd("..")
+      # Working directory restored on exit, including errors.
     }
     # list of files is provided
     else{
