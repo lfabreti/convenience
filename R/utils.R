@@ -72,11 +72,17 @@ check.clades.freq <- function(runs, freq){
       cladenames[i] <- paste(sorted_taxa, collapse=" ")
     }
     aux <- vector()
-    for (i in 1:length(cladenames)) {
-      if(freq > 0.5) {
-        if( cladefreqs[i] > freq ) aux <- c(aux, cladenames[i])
-      } else{
-        if( cladefreqs[i] < freq ) aux <- c(aux, cladenames[i])
+    if (.valid_clade_vectors(cladenames, cladefreqs) &&
+        is.numeric(freq) && length(freq) == 1L && is.finite(freq)) {
+      idx <- if (freq > 0.5) which(cladefreqs > freq) else which(cladefreqs < freq)
+      if (length(idx)) aux <- cladenames[idx]
+    } else {
+      for (i in 1:length(cladenames)) {
+        if(freq > 0.5) {
+          if( cladefreqs[i] > freq ) aux <- c(aux, cladenames[i])
+        } else{
+          if( cladefreqs[i] < freq ) aux <- c(aux, cladenames[i])
+        }
       }
     }
     cladenames_post[[z]] <- aux
@@ -119,11 +125,17 @@ clade.freq.named <- function (x, start, end, rooted=FALSE, ...) {
   
   cladenames_post <- vector()
   cladefreqs_post <- vector()
-  for (i in 1:length(cladenames)) {
-    cladenames_post <- c(cladenames_post, cladenames[i])
-    cladefreqs_post <- c(cladefreqs_post, cladefreqs[i])
+  if (.valid_clade_vectors(cladenames, cladefreqs)) {
+    cladenames_post <- cladenames
+    cladefreqs_post <- cladefreqs
+  } else {
+    for (i in 1:length(cladenames)) {
+      cladenames_post <- c(cladenames_post, cladenames[i])
+      cladefreqs_post <- c(cladefreqs_post, cladefreqs[i])
+    }
+    
   }
-  
+
   clade.df <- data.frame(cladenames_post, cladefreqs_post)
   
   return(clade.df)
@@ -438,4 +450,11 @@ read.revbayestrees<-function(file) {
 se <- function(x){
   effSamSize <- essTracerC(x)
   return(sd(x)/sqrt(effSamSize))
+}
+
+# Validated contract from 4B.10-A1. Outside it use the unchanged original loops.
+.valid_clade_vectors <- function(n, f) {
+  is.character(n) && is.double(f) && length(n) > 0L &&
+    length(n) == length(f) && is.null(attributes(n)) &&
+    is.null(attributes(f)) && all(is.finite(f))
 }

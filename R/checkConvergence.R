@@ -500,38 +500,64 @@ checkConvergence <- function(path = NULL, list_files = NULL, format = "revbayes"
 
   message_complete <- paste(message_list)
   message_complete <- paste(message_complete, " \n")
-  # reporting split with too high or too low frequency
-  if( length(my_runs[[1]]$trees) > 0 ){
-    if ( length(output_tree_parameters_raw$exclude_high[[1]]) > 0 ) message_complete <- paste(message_complete, "SPLITS EXCLUDED FROM CONVERGENCE ASSESSMENT \n")
-    for (i in 1:length(my_runs)) {
-      if ( length(output_tree_parameters_raw$exclude_high[[i]]) > 0 ) message_complete <- paste(message_complete, "FREQUENCY HIGHER THAN 0.975 FOR RUN", i, "\n")
-      if ( length(output_tree_parameters_raw$exclude_high[[i]]) > 0 ){
-        for (j in 1:length(output_tree_parameters_raw$exclude_high[[i]])) {
-          message_complete <- paste(message_complete, "    ", output_tree_parameters_raw$exclude_high[[i]][j], "\n")
-        }
-        message_complete <- paste(message_complete, " \n")
+  # Buffered report assembly (validated fast report).
+  {
+    n_chunks <- 1L + 10L * length(my_runs)
+    if (length(my_runs[[1L]]$trees) > 0L) {
+      n_chunks <- n_chunks + sum(vapply(output_tree_parameters_raw$exclude_high,
+                                       length, integer(1L))) +
+        sum(vapply(output_tree_parameters_raw$exclude_low,
+                   length, integer(1L)))
+    }
+    if (length(my_runs[[1L]]$ptable) > 0L) {
+      n_chunks <- n_chunks + sum(vapply(output_continuous_parameters_raw$exclude,
+                                       length, integer(1L)))
+    }
+    report_chunks <- character(n_chunks)
+    chunk_i <- 0L
+    add_chunk <- function(...) {
+      chunk_i <<- chunk_i + 1L
+      if (chunk_i > length(report_chunks)) stop("Overflow nos trechos do relatorio")
+      report_chunks[[chunk_i]] <<- paste(...)
+      invisible(NULL)
+    }
+
+    if (length(my_runs[[1L]]$trees) > 0L) {
+      if (length(output_tree_parameters_raw$exclude_high[[1L]]) > 0L) {
+        add_chunk("SPLITS EXCLUDED FROM CONVERGENCE ASSESSMENT \n")
       }
-      if ( length(output_tree_parameters_raw$exclude_low[[i]]) > 0 ) message_complete <- paste(message_complete, "FREQUENCY LOWER THAN 0.025 FOR RUN", i, "\n")
-      if ( length(output_tree_parameters_raw$exclude_low[[i]]) > 0 ){
-        for (j in 1:length(output_tree_parameters_raw$exclude_low[[i]])) {
-          message_complete <- paste(message_complete, "    ", output_tree_parameters_raw$exclude_low[[i]][j], "\n")
+      for (i in seq_along(my_runs)) {
+        high <- output_tree_parameters_raw$exclude_high[[i]]
+        low <- output_tree_parameters_raw$exclude_low[[i]]
+        if (length(high) > 0L) {
+          add_chunk("FREQUENCY HIGHER THAN 0.975 FOR RUN", i, "\n")
+          for (j in seq_along(high)) add_chunk("    ", high[j], "\n")
+          add_chunk(" \n")
         }
-        message_complete <- paste(message_complete, " \n")
+        if (length(low) > 0L) {
+          add_chunk("FREQUENCY LOWER THAN 0.025 FOR RUN", i, "\n")
+          for (j in seq_along(low)) add_chunk("    ", low[j], "\n")
+          add_chunk(" \n")
+        }
       }
     }
-  }
-
-  # reportin cont param with no variance
-  if( length(my_runs[[1]]$ptable) > 0 ){
-    if( length(output_continuous_parameters_raw$exclude[[1]]) > 0 ) message_complete <- paste(message_complete, "CONTINUOUS PARAMETERS WITH NO VARIANTION AND EXCLUDED FROM CONVERGENCE ASSESSMENT \n")
-    for (i in 1:length(my_runs)) {
-      if( length(output_continuous_parameters_raw$exclude[[i]]) > 0 ) message_complete <- paste(message_complete, "RUN", i, "\n")
-      if( length(output_continuous_parameters_raw$exclude[[i]]) > 0 ){
-        for (j in 1:length(output_continuous_parameters_raw$exclude[[i]])) {
-          message_complete <- paste(message_complete, "    ", output_continuous_parameters_raw$exclude[[i]][j], "\n")
-        }
-        message_complete <- paste(message_complete, " \n")
+    if (length(my_runs[[1L]]$ptable) > 0L) {
+      excl <- output_continuous_parameters_raw$exclude
+      if (length(excl[[1L]]) > 0L) {
+        add_chunk("CONTINUOUS PARAMETERS WITH NO VARIANTION AND EXCLUDED FROM CONVERGENCE ASSESSMENT \n")
       }
+      for (i in seq_along(my_runs)) {
+        par_excl <- excl[[i]]
+        if (length(par_excl) > 0L) {
+          add_chunk("RUN", i, "\n")
+          for (j in seq_along(par_excl)) add_chunk("    ", par_excl[j], "\n")
+          add_chunk(" \n")
+        }
+      }
+    }
+    if (chunk_i > 0L) {
+      message_complete <- paste(c(message_complete, report_chunks[seq_len(chunk_i)]),
+                                collapse = " ")
     }
   }
 
