@@ -43,16 +43,23 @@ loadMulti <- function(path = NULL, tree_files = NULL, log_files = NULL, format =
   }
   
   # Step through tfiles, find log files if available, load chains
-  for(i in 1:length(tfiles)){
-    print(basename(tfiles[i]))
-    if(file.exists(pfiles[i])){
-      output[[i]] <- loadTrees(tfiles[i], logfile = pfiles[i], format = format)
-    }
-    else{
-      output[[i]] <- loadTrees(tfiles[i], format = format)
+  if (.can_parallel_load(tfiles,pfiles,format)) {
+    output <- .collect_parallel_load(function(i) {
+      print(basename(tfiles[i]))
+      loadTrees(tfiles[i],logfile=pfiles[i],format=format)
+    })
+  } else {
+    for(i in 1:length(tfiles)){
+      print(basename(tfiles[i]))
+      if(file.exists(pfiles[i])){
+        output[[i]] <- loadTrees(tfiles[i], logfile = pfiles[i], format = format)
+      }
+      else{
+        output[[i]] <- loadTrees(tfiles[i], format = format)
+      }
     }
   }
-  
+
   # Add names to chains
   if( any(is.na(labels)) ){
     names(output) <- lapply(tfiles, FUN = function(x) basename (x))

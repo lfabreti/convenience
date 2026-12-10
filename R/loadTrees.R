@@ -40,7 +40,8 @@ loadTrees <- function(file, type=NA, format = "mb", gens.per.tree=NA, trim=1, lo
   # Read in trees
   print("Reading trees...")
   if(type == "nexus") {
-    treelist <- read.nexus(file=file)
+    reader <- if (format == "mb") .literal_nexus_reader() else ape::read.nexus
+    treelist <- reader(file=file)
   } else if(type=="revbayes") {
     tmp <- read.revbayestrees(file=file)
     treelist <- tmp$tree
